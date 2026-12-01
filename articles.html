@@ -6,6 +6,7 @@
   <title>Articles | LFTimes</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://script.google.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,700;0,900;1,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   <link rel="stylesheet" href="style.css" />
@@ -65,40 +66,55 @@
 
   <script>
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxTLkvKhIwxVnO9wwl2JzW14SiEdk75o__-MkEaRIz4eSP9Iq2HluUDjSWaEdrjxYuH3A/exec";
+    const CACHE_KEY = "lftimes_summaries_v1";
+
+    function renderAllCards(articles) {
+      const container = document.getElementById("allArticlesGrid");
+
+      if (!articles.length) {
+        container.innerHTML = `<p style="grid-column: 1 / -1; text-align: center; color: #666;">No articles published yet.</p>`;
+        return;
+      }
+
+      const fallbackImg = 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=600&auto=format&fit=crop&q=80';
+
+      container.innerHTML = articles.map(art => {
+        const formattedDate = art.created_at
+          ? new Date(art.created_at).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })
+          : 'Recent';
+
+        return `
+          <article class="article-card">
+            <a href="article.html?id=${art.id}" class="card-img-wrapper" style="display: block;">
+              <img src="${art.image || fallbackImg}" alt="${art.title}" class="card-img" loading="lazy" onerror="this.src='${fallbackImg}'" />
+            </a>
+            <div class="card-body">
+              <span class="card-category">${art.category || 'General'}</span>
+              <h3 class="card-title"><a href="article.html?id=${art.id}">${art.title}</a></h3>
+              <p class="card-date">${formattedDate} &bull; By ${art.author || 'LFTimes Staff'}</p>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
 
     async function loadAllArticles() {
-      const container = document.getElementById("allArticlesGrid");
+      // 1. Render immediately from cache
+      const cached = localStorage.getItem(CACHE_KEY);
+      if (cached) {
+        try { renderAllCards(JSON.parse(cached)); } catch (e) {}
+      }
+
+      // 2. Refresh in background
       try {
         const res = await fetch(SCRIPT_URL);
         const articles = await res.json();
-
-        if (!articles.length) {
-          container.innerHTML = `<p style="grid-column: 1 / -1; text-align: center; color: #666;">No articles published yet.</p>`;
-          return;
-        }
-
-        const fallbackImg = 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=600&auto=format&fit=crop&q=80';
-
-        container.innerHTML = articles.map(art => {
-          const formattedDate = art.created_at
-            ? new Date(art.created_at).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })
-            : 'Recent';
-
-          return `
-            <article class="article-card">
-              <div class="card-img-wrapper">
-                <img src="${art.image || fallbackImg}" alt="${art.title}" class="card-img" onerror="this.src='${fallbackImg}'" />
-              </div>
-              <div class="card-body">
-                <span class="card-category">${art.category || 'General'}</span>
-                <h3 class="card-title"><a href="article.html?id=${art.id}">${art.title}</a></h3>
-                <p class="card-date">${formattedDate} &bull; By ${art.author || 'LFTimes Staff'}</p>
-              </div>
-            </article>
-          `;
-        }).join('');
+        localStorage.setItem(CACHE_KEY, JSON.stringify(articles));
+        renderAllCards(articles);
       } catch (err) {
-        container.innerHTML = `<p style="grid-column: 1 / -1; text-align: center; color: #d9534f;">Failed to load articles.</p>`;
+        if (!cached) {
+          document.getElementById("allArticlesGrid").innerHTML = `<p style="grid-column: 1 / -1; text-align: center; color: #d9534f;">Failed to load articles.</p>`;
+        }
       }
     }
 

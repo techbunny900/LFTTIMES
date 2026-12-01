@@ -38,7 +38,7 @@
   <main class="main-content">
     <div class="portal-wrapper">
 
-      <!-- 1. Lock Screen (Shown First) -->
+      <!-- 1. Lock Screen (Always Required on Visit) -->
       <div id="lockScreen" class="lock-box">
         <i class="fas fa-lock" style="font-size: 2.5rem; color: #004488; margin-bottom: 15px;"></i>
         <h2 style="margin-bottom: 8px;">Staff Portal</h2>
@@ -87,8 +87,8 @@
           </div>
 
           <div class="form-group">
-            <label for="image">Header Image URL</label>
-            <input type="url" id="image" placeholder="https://images.unsplash.com/..." />
+            <label for="image">Header Image URL or GitHub Filename</label>
+            <input type="text" id="image" placeholder="e.g. karate-kid.jpg or https://..." />
           </div>
 
           <div class="form-group">
@@ -136,7 +136,6 @@
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxTLkvKhIwxVnO9wwl2JzW14SiEdk75o__-MkEaRIz4eSP9Iq2HluUDjSWaEdrjxYuH3A/exec";
     let verifiedPassword = "";
 
-    // Step 1: Verify Password Before Showing Form
     document.getElementById("unlockForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const status = document.getElementById("unlockStatus");
@@ -166,7 +165,6 @@
       }
     });
 
-    // Step 2: Submit Article Using the Verified Password
     document.getElementById("articleForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const status = document.getElementById("publishStatus");
@@ -192,10 +190,12 @@
         const result = await res.json();
 
         if (result.status === "success") {
+          // Clear cached article list so the new article shows up immediately
+          localStorage.removeItem("lftimes_summaries_v1");
           status.style.color = "#5cb85c";
           status.innerText = "Article published! Redirecting to articles...";
           document.getElementById("articleForm").reset();
-          setTimeout(() => { window.location.href = "articles.html"; }, 1500);
+          setTimeout(() => { window.location.href = "articles.html"; }, 1000);
         } else {
           status.style.color = "#d9534f";
           status.innerText = result.message || "Error publishing article.";

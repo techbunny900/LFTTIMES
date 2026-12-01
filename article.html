@@ -6,6 +6,7 @@
   <title>Article | LFTimes</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://script.google.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,700;0,900;1,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   <link rel="stylesheet" href="style.css" />
@@ -67,6 +68,32 @@
   <script>
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxTLkvKhIwxVnO9wwl2JzW14SiEdk75o__-MkEaRIz4eSP9Iq2HluUDjSWaEdrjxYuH3A/exec";
 
+    function renderArticle(art) {
+      const container = document.getElementById("articleContainer");
+      if (!art || !art.title) {
+        container.innerHTML = `<p style="text-align: center; color: #d9534f;">Article not found.</p>`;
+        return;
+      }
+
+      document.title = `${art.title} | LFTimes`;
+      const formattedDate = art.created_at
+        ? new Date(art.created_at).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })
+        : '';
+
+      container.innerHTML = `
+        <span class="card-category">${art.category || 'General'}</span>
+        <h1 style="font-family: 'Playfair Display', serif; font-size: 2.2rem; margin: 10px 0;">${art.title}</h1>
+        <div class="article-meta">
+          By <strong>${art.author || 'LFTimes Staff'}</strong> ${art.role ? `(${art.role})` : ''} &bull; ${formattedDate}
+        </div>
+        ${art.image ? `<img src="${art.image}" alt="${art.title}" class="article-header-img" onerror="this.style.display='none'" />` : ''}
+        <div class="article-body">${art.content}</div>
+        <div style="margin-top: 30px;">
+          <a href="articles.html" style="color: #004488; font-weight: 600; text-decoration: none;">&larr; Back to All Articles</a>
+        </div>
+      `;
+    }
+
     async function loadSingleArticle() {
       const container = document.getElementById("articleContainer");
       const params = new URLSearchParams(window.location.search);
@@ -77,35 +104,25 @@
         return;
       }
 
+      const singleCacheKey = `lftimes_art_${articleId}`;
+      const cachedSingle = localStorage.getItem(singleCacheKey);
+      if (cachedSingle) {
+        try { renderArticle(JSON.parse(cachedSingle)); } catch (e) {}
+      }
+
       try {
-        const res = await fetch(SCRIPT_URL);
-        const articles = await res.json();
-        const art = articles.find(a => String(a.id) === String(articleId));
-
-        if (!art) {
+        const res = await fetch(`${SCRIPT_URL}?id=${encodeURIComponent(articleId)}`);
+        const art = await res.json();
+        if (art && art.title) {
+          localStorage.setItem(singleCacheKey, JSON.stringify(art));
+          renderArticle(art);
+        } else if (!cachedSingle) {
           container.innerHTML = `<p style="text-align: center; color: #d9534f;">Article not found.</p>`;
-          return;
         }
-
-        document.title = `${art.title} | LFTimes`;
-        const formattedDate = art.created_at
-          ? new Date(art.created_at).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })
-          : '';
-
-        container.innerHTML = `
-          <span class="card-category">${art.category || 'General'}</span>
-          <h1 style="font-family: 'Playfair Display', serif; font-size: 2.2rem; margin: 10px 0;">${art.title}</h1>
-          <div class="article-meta">
-            By <strong>${art.author || 'LFTimes Staff'}</strong> ${art.role ? `(${art.role})` : ''} &bull; ${formattedDate}
-          </div>
-          ${art.image ? `<img src="${art.image}" alt="${art.title}" class="article-header-img" onerror="this.style.display='none'" />` : ''}
-          <div class="article-body">${art.content}</div>
-          <div style="margin-top: 30px;">
-            <a href="articles.html" style="color: #004488; font-weight: 600; text-decoration: none;">&larr; Back to All Articles</a>
-          </div>
-        `;
       } catch (err) {
-        container.innerHTML = `<p style="text-align: center; color: #d9534f;">Error loading article.</p>`;
+        if (!cachedSingle) {
+          container.innerHTML = `<p style="text-align: center; color: #d9534f;">Error loading article.</p>`;
+        }
       }
     }
 

@@ -4,50 +4,38 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Articles | LFTimes</title>
-  
-  <!-- Modern Editorial Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,700;0,900;1,400&display=swap" rel="stylesheet">
-  
-  <!-- FontAwesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   <link rel="stylesheet" href="style.css" />
-  
-  <!-- Supabase JS Client -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
 
-  <!-- Header Navigation -->
-<!-- Header Navigation -->
-<header class="navbar">
-  <div class="nav-container">
-    <a href="index.html" class="logo-link">
-      <img src="logo67.png" alt="LFTimes Logo" class="logo-img" style="height: 40px !important; width: auto !important; max-width: 130px !important;" />
-    </a>
-    <nav class="nav-links">
-      <a href="articles.html" class="nav-btn">Articles</a>
-      <a href="about.html" class="nav-btn">About Us</a>
-      <a href="calendar.html" class="nav-btn">Calendar</a>
-    </nav>
-  </div>
-</header>
+  <header class="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="logo-link">
+        <img src="logo67.png" alt="LFTimes Logo" class="logo-img" style="height: 40px !important; width: auto !important; max-width: 130px !important;" />
+      </a>
+      <nav class="nav-links">
+        <a href="articles.html" class="nav-btn active">Articles</a>
+        <a href="about.html" class="nav-btn">About Us</a>
+        <a href="calendar.html" class="nav-btn">Calendar</a>
+      </nav>
+    </div>
+  </header>
 
-  <!-- Main Content Area -->
   <main class="main-content">
     <div class="section-header">
-      <h1 class="section-title">All Articles</h1>
+      <h2 class="section-title">All Articles</h2>
       <div class="title-line"></div>
     </div>
 
-    <!-- Dynamic Articles Grid -->
-    <div class="articles-grid" id="articlesGrid">
-      <p class="loading-state">Loading articles...</p>
+    <div class="articles-grid" id="allArticlesGrid">
+      <p style="grid-column: 1 / -1; text-align: center; color: #666; padding: 20px;">Loading articles...</p>
     </div>
   </main>
 
-  <!-- Footer Section -->
   <footer class="footer">
     <div class="footer-container">
       <div class="footer-brand">
@@ -56,73 +44,65 @@
           The official independent student publication of Lycée Français de Toronto. Uncovering campus stories, highlighting student achievements, and sharing student voices.
         </p>
       </div>
-
       <div class="footer-contact">
         <h4>Contact Us</h4>
         <p><i class="fas fa-envelope"></i> <a href="mailto:lfttimes@lft.ca">lfttimes@lft.ca</a></p>
         <p><i class="fas fa-map-marker-alt"></i> 2327 Dufferin Street, Toronto, ON</p>
         <p><i class="fas fa-users"></i> Club Meetings: Thursdays @ 12:00 PM</p>
-        
+        <p style="margin-top: 10px;">
+          <i class="fas fa-lock"></i> <a href="submit.html" style="text-decoration: underline; opacity: 0.8;">Staff Portal</a>
+        </p>
         <div class="social-links">
           <a href="https://www.instagram.com/littlefrenchtimes/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="social-icon"><i class="fab fa-instagram"></i></a>
           <a href="#" aria-label="TikTok" class="social-icon"><i class="fab fa-tiktok"></i></a>
         </div>
       </div>
     </div>
-
     <div class="footer-bottom">
       <p>&copy; 2026 LFTimes. Published by the students of Lycée Français de Toronto. All rights reserved.</p>
     </div>
   </footer>
 
-  <!-- Supabase Fetch Script -->
   <script>
-    const SUPABASE_URL = "https://glzgdwvxynwgfkcgpzmk.supabase.co";
-    const SUPABASE_KEY = "sb_publishable_ghkX09WpI3Tt1ekca3qc7Q_HkaKkfMU";
-    const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxTLkvKhIwxVnO9wwl2JzW14SiEdk75o__-MkEaRIz4eSP9Iq2HluUDjSWaEdrjxYuH3A/exec";
 
-    async function fetchArticles() {
-      const { data: articles, error } = await _supabase
-        .from('articles')
-        .select('*')
-        .order('id', { ascending: false });
+    async function loadAllArticles() {
+      const container = document.getElementById("allArticlesGrid");
+      try {
+        const res = await fetch(SCRIPT_URL);
+        const articles = await res.json();
 
-      const grid = document.getElementById("articlesGrid");
+        if (!articles.length) {
+          container.innerHTML = `<p style="grid-column: 1 / -1; text-align: center; color: #666;">No articles published yet.</p>`;
+          return;
+        }
 
-      if (error) {
-        console.error("Supabase fetch error:", error);
-        grid.innerHTML = "<p>Error loading articles.</p>";
-        return;
+        const fallbackImg = 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=600&auto=format&fit=crop&q=80';
+
+        container.innerHTML = articles.map(art => {
+          const formattedDate = art.created_at
+            ? new Date(art.created_at).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })
+            : 'Recent';
+
+          return `
+            <article class="article-card">
+              <div class="card-img-wrapper">
+                <img src="${art.image || fallbackImg}" alt="${art.title}" class="card-img" onerror="this.src='${fallbackImg}'" />
+              </div>
+              <div class="card-body">
+                <span class="card-category">${art.category || 'General'}</span>
+                <h3 class="card-title"><a href="article.html?id=${art.id}">${art.title}</a></h3>
+                <p class="card-date">${formattedDate} &bull; By ${art.author || 'LFTimes Staff'}</p>
+              </div>
+            </article>
+          `;
+        }).join('');
+      } catch (err) {
+        container.innerHTML = `<p style="grid-column: 1 / -1; text-align: center; color: #d9534f;">Failed to load articles.</p>`;
       }
-
-      if (!articles || articles.length === 0) {
-        grid.innerHTML = "<p>No articles published yet.</p>";
-        return;
-      }
-
-      grid.innerHTML = articles.map(art => {
-        const formattedDate = new Date(art.created_at).toLocaleDateString('en-US', {
-          day: 'numeric',
-          month: 'long',
-          year: 'numeric'
-        });
-
-        return `
-          <article class="article-card">
-            <div class="card-img-wrapper">
-              <img src="${art.image || 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=600&q=80'}" alt="${art.title}" class="card-img" />
-            </div>
-            <div class="card-body">
-              <span class="card-category">${art.category || 'News'}</span>
-              <h3 class="card-title"><a href="article.html?id=${art.id}">${art.title}</a></h3>
-              <p class="card-date">${formattedDate}</p>
-            </div>
-          </article>
-        `;
-      }).join('');
     }
 
-    fetchArticles();
+    loadAllArticles();
   </script>
 </body>
 </html>

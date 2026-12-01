@@ -3,124 +3,452 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
   <title>About Us | LFTimes</title>
-
-  <!-- Modern Editorial Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,700;0,900;1,400&display=swap" rel="stylesheet">
-
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   <link rel="stylesheet" href="style.css" />
-
-  <!-- FontAwesome Icons for Social Media -->
-  <link
-    rel="stylesheet"
-    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
-  />
+  <style>
+    .about-intro {
+      max-width: 820px;
+      margin: 0 auto 40px auto;
+      text-align: center;
+      color: #444;
+      font-size: 1.08rem;
+      line-height: 1.75;
+    }
+    .lang-bar {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 35px;
+    }
+    .lang-btn {
+      padding: 8px 20px;
+      border-radius: 20px;
+      border: 2px solid #004488;
+      background: #fff;
+      color: #004488;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .lang-btn.active, .lang-btn:hover {
+      background: #004488;
+      color: #fff;
+    }
+    .team-section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.75rem;
+      color: #1a1a1a;
+      margin: 40px 0 20px 0;
+      border-bottom: 2px solid #eef2f5;
+      padding-bottom: 10px;
+    }
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 24px;
+      margin-bottom: 40px;
+    }
+    .member-card {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 25px;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.06);
+      border: 1px solid #eef2f5;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .member-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+    }
+    .member-header {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 15px;
+    }
+    .member-avatar {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: #004488;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Playfair Display', serif;
+      font-weight: 700;
+      font-size: 1.15rem;
+      flex-shrink: 0;
+    }
+    .member-name {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #1a1a1a;
+    }
+    .member-role {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #004488;
+      background: #eef4fa;
+      padding: 3px 10px;
+      border-radius: 12px;
+    }
+    .member-bio {
+      font-size: 0.95rem;
+      line-height: 1.65;
+      color: #333;
+      margin: 0;
+    }
+    .bio-fr {
+      display: none;
+    }
+    body.show-french .bio-en {
+      display: none;
+    }
+    body.show-french .bio-fr {
+      display: inline;
+    }
+    body.show-french .role-en {
+      display: none;
+    }
+    body.show-french .role-fr {
+      display: inline-block;
+    }
+    .role-fr {
+      display: none;
+    }
+  </style>
 </head>
-
 <body>
 
-<!-- Header Navigation -->
-<header class="navbar">
-  <div class="nav-container">
-    <a href="index.html" class="logo-link">
-      <img src="logo67.png" alt="LFTimes Logo" class="logo-img" style="height: 40px !important; width: auto !important; max-width: 130px !important;" />
-    </a>
-    <nav class="nav-links">
-      <a href="articles.html" class="nav-btn">Articles</a>
-      <a href="about.html" class="nav-btn">About Us</a>
-      <a href="calendar.html" class="nav-btn">Calendar</a>
-    </nav>
-  </div>
-</header>
+  <!-- Header Navigation -->
+  <header class="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="logo-link">
+        <img src="logo67.png" alt="LFTimes Logo" class="logo-img" style="height: 40px !important; width: auto !important; max-width: 130px !important;" />
+      </a>
+      <nav class="nav-links">
+        <a href="articles.html" class="nav-btn">Articles</a>
+        <a href="about.html" class="nav-btn active">About Us</a>
+        <a href="calendar.html" class="nav-btn">Calendar</a>
+      </nav>
+    </div>
+  </header>
 
-  <!-- About Us Section -->
+  <!-- Main Content Area -->
   <main class="main-content">
+    
+    <div class="section-header">
+      <h2 class="section-title">About LFTimes</h2>
+      <div class="title-line"></div>
+    </div>
 
-    <section class="about-container">
+    <div class="about-intro">
+      <p class="bio-en">
+        LFTimes is the official independent student publication of Lycée Français de Toronto. Driven by student reporters, editors, photographers, and designers, we cover campus life, student achievements, and community stories in both English and French.
+      </p>
+      <p class="bio-fr">
+        LFTimes est le journal étudiant officiel et indépendant du Lycée Français de Toronto. Animé par des élèves journalistes, rédacteurs, photographes et graphistes, il met en lumière la vie scolaire, les réussites des élèves et l’actualité de notre communauté en anglais et en français.
+      </p>
+    </div>
 
-      <div class="section-header">
-        <h1 class="section-title">About LFTimes</h1>
-        <div class="title-line"></div>
+    <!-- Language Toggle -->
+    <div class="lang-bar">
+      <button id="btnEn" class="lang-btn active" onclick="setLanguage('en')">English Bios</button>
+      <button id="btnFr" class="lang-btn" onclick="setLanguage('fr')">Biographies en Français</button>
+    </div>
+
+    <!-- Leadership & Department Heads -->
+    <h3 class="team-section-title">
+      <span class="bio-en">Leadership & Department Heads</span>
+      <span class="bio-fr">Direction & Responsables de Département</span>
+    </h3>
+
+    <div class="team-grid">
+
+      <!-- Duncan Rose -->
+      <div class="member-card">
+        <div>
+          <div class="member-header">
+            <div class="member-avatar">DR</div>
+            <div>
+              <h4 class="member-name">Duncan Rose</h4>
+              <span class="member-role role-en">General Manager &bull; Grade 12</span>
+              <span class="member-role role-fr">Directeur général &bull; Terminale</span>
+            </div>
+          </div>
+          <p class="member-bio bio-en">
+            Duncan Rose is a Grade 12 student and General Manager of LFTimes. He joined the club to further pursue his passion for journalism and helps ensure that everything runs smoothly while also taking the time to write his own work. Outside of LFTimes, he enjoys playing soccer, thinking, cooking, and writing.
+          </p>
+          <p class="member-bio bio-fr">
+            Duncan Rose est élève en Terminale et directeur général de LFTimes. Il a rejoint le club afin de poursuivre sa passion pour le journalisme. Il veille au bon fonctionnement du journal tout en prenant le temps de rédiger ses propres articles. En dehors de LFTimes, Duncan aime jouer au soccer, réfléchir, cuisiner et écrire.
+          </p>
+        </div>
       </div>
 
-      <!-- SECTION 1: Message from Teacher Supervisor -->
-      <article class="about-card">
-        <div class="about-card-header">
-          <span class="about-badge">Faculty Perspective</span>
-          <h2>Message from the Teacher Supervisor</h2>
-        </div>
-
-        <!-- English Version -->
-        <div class="about-text english-version">
-          <p>It has been a great privilege to serve as the teacher supervisor for the <strong>LFTimes</strong>, now in its fourth year as our school’s student-run media club. Over these past years, I have had the honour of witnessing firsthand the creativity, collaboration, and commitment our students bring to this initiative.</p>
-
-          <p>The LFTimes is more than just a school newspaper. It is a powerful platform for student voice, critical thinking, and community connection. In an era where media literacy is more essential than ever, our students are developing the skills to not only consume information critically but also to create meaningful, responsible content that reflects the values and stories of our school community.</p>
-
-          <p>Our publication is entirely student-led, and the level of dedication they bring to the newspaper and its accompanying social media presence is truly commendable. From brainstorming ideas and conducting interviews to writing, editing, and designing layouts, the students work incredibly hard, often outside of regular school hours, to ensure each issue reflects both journalistic integrity and school spirit.</p>
-
-          <p>Their passion and perseverance have built a sense of pride and ownership within the club, and their work has helped to foster a more informed and connected student body.</p>
-
-          <p>As we look to the future, we are hopeful and excited to continue building on this foundation. We aim to keep growing, evolving, and giving students the opportunity to express themselves through journalism for years to come.</p>
-
-          <p>Thank you for your continued support of the LFTimes and student journalism in our school.</p>
-
-          <div class="author-signature">
-            <span class="author-name">Anja Kumanatasan</span>
-            <span class="author-title">Teacher Supervisor, LFTimes</span>
+      <!-- Marina El-Arif -->
+      <div class="member-card">
+        <div>
+          <div class="member-header">
+            <div class="member-avatar">ME</div>
+            <div>
+              <h4 class="member-name">Marina El-Arif</h4>
+              <span class="member-role role-en">Co-Editor-in-Chief &bull; Grade 10</span>
+              <span class="member-role role-fr">Co-rédactrice en chef &bull; Seconde</span>
+            </div>
           </div>
+          <p class="member-bio bio-en">
+            Marina is a Grade 10 student and Co-Editor-in-Chief of LFTimes. She joined the Media Club because she enjoys being involved in school life and working on creative projects with others. Outside of LFTimes, she enjoys playing the piano, going out with friends, biking, and swimming.
+          </p>
+          <p class="member-bio bio-fr">
+            Marina est élève en Seconde et co-rédactrice en chef de LFTimes. Elle a rejoint le club média parce qu’elle aime participer à la vie de l’école et travailler sur des projets créatifs avec les autres. En dehors de LFTimes, elle aime jouer du piano, sortir avec ses amis, faire du vélo et nager.
+          </p>
         </div>
+      </div>
 
-        <hr class="content-divider" />
-
-        <!-- French Version -->
-        <div class="about-text french-version">
-          <p>C’est un grand privilège pour moi d’encadrer le <strong>LFTimes</strong> en tant que superviseure enseignante. Le club média dirigé par les élèves de notre école en est maintenant à sa quatrième année d’existence. Au cours de ces dernières années, j’ai eu l’honneur d’être un témoin privilégié de la créativité, de la collaboration et de l’engagement dont nos élèves font preuve dans cette initiative.</p>
-
-          <p>Le LFTimes est bien plus qu’un simple journal scolaire. C’est une plateforme puissante qui donne une voix aux élèves, favorise la pensée critique et renforce le lien avec la communauté scolaire. À une époque où la littératie des média est plus essentielle que jamais, nos élèves développent les compétences nécessaires non seulement pour considérer l’information de manière critique, mais aussi pour créer un contenu empreint de sens et de responsabilité, qui porte les valeurs ainsi que les récits de notre communauté scolaire.</p>
-
-          <p>Notre publication est entièrement dirigée par les élèves, et le niveau de dévouement qu’ils apportent au journal et à sa présence sur les réseaux sociaux est véritablement remarquable. De la recherche d’idées aux entrevues, en passant par la rédaction, la révision et la conception, les élèves travaillent avec ardeur, souvent en dehors des heures de classe, afin que chaque édition reflète à la fois l’intégrité journalistique et l’esprit de l’école.</p>
-
-          <p>Leur passion et leur persévérance ont instauré un véritable sentiment de fierté et d’appartenance au sein du club, et leur travail a contribué à créer un corps étudiant plus informé et plus uni.</p>
-
-          <p>En regardant vers l’avenir, nous sommes pleins d’espoir et d’enthousiasme à l’idée de continuer à bâtir sur ces bases solides. Nous souhaitons poursuivre notre croissance, évoluer et offrir aux élèves l’occasion de s’exprimer à travers le journalisme pour de nombreuses années à venir.</p>
-
-          <p>Merci pour votre soutien continu envers le LFTimes et le journalisme étudiant dans notre école.</p>
-
-          <div class="author-signature">
-            <span class="author-name">Anja Kumanatasan</span>
-            <span class="author-title">Superviseure enseignante, LFTimes</span>
+      <!-- Sarah Tahani -->
+      <div class="member-card">
+        <div>
+          <div class="member-header">
+            <div class="member-avatar">ST</div>
+            <div>
+              <h4 class="member-name">Sarah Tahani</h4>
+              <span class="member-role role-en">Managing Editor &bull; Grade 12</span>
+              <span class="member-role role-fr">Rédactrice en chef adjointe &bull; Terminale</span>
+            </div>
           </div>
+          <p class="member-bio bio-en">
+            Sarah Tahani is a grade 12 student at LFT, where she has been a student since grade 1. She is Moroccan, French and Canadian and she loves sleeping, listening to music, travelling and going out. Outside of school, she babysits and tutors children. This year, she is the Managing Editor of the LFTimes. In the future, she hopes to study business and pursue a career that allows her to travel.
+          </p>
+          <p class="member-bio bio-fr">
+            Sarah Tahani est une élève de Terminale au LFT, où elle est scolarisée depuis la première année. Elle est marocaine, française et canadienne, et elle adore dormir, écouter de la musique, voyager et sortir. En dehors des cours, elle fait du babysitting et donne des cours de soutien aux plus jeunes. Cette année, elle est Rédactrice en chef adjointe du LFTimes. Plus tard, elle aimerait faire des études de commerce et poursuivre une carrière qui lui permettrait de voyager.
+          </p>
         </div>
-      </article>
+      </div>
 
-      <!-- SECTION 2: Message from the Students -->
-      <article class="about-card margin-top">
-        <div class="about-card-header">
-          <span class="about-badge badge-student">Student Leadership</span>
-          <h2>Message from the Students</h2>
-        </div>
-
-        <div class="about-text">
-          <p>Welcome to <strong>LFTimes</strong>! As the student editorial team, our goal is to give every student at Lycée Français de Toronto a platform to share their story, express their opinions, and showcase creative talents.</p>
-
-          <p>Whether we are covering high-stakes school sports tournaments, spotlighting visual arts projects, or publishing opinion pieces on modern digital publication trends, every article is researched, written, and edited by students for students.</p>
-
-          <p>We invite you to read our articles, follow our social media channels, and get involved in our weekly editorial meetings. LFTimes is created by the community, for the community.</p>
-
-          <div class="author-signature">
-            <span class="author-name">The LFTimes Student Editorial Board</span>
-            <span class="author-title">Lycée Français de Toronto</span>
+      <!-- Phoebe Rose -->
+      <div class="member-card">
+        <div>
+          <div class="member-header">
+            <div class="member-avatar">PR</div>
+            <div>
+              <h4 class="member-name">Phoebe Rose</h4>
+              <span class="member-role role-en">Head of Art and Design &bull; Grade 10</span>
+              <span class="member-role role-fr">Responsable Art et Design &bull; Seconde</span>
+            </div>
           </div>
+          <p class="member-bio bio-en">
+            Phoebe Rose is a Grade 10 student and Head of Art and Design at LFTimes. She is passionate about painting, drawing, and all things art-related. Outside of LFTimes, she enjoys wood carving and playing the drums.
+          </p>
+          <p class="member-bio bio-fr">
+            Phoebe Rose est élève en Seconde et responsable du département Art et Design de LFTimes. Elle est passionnée par la peinture, le dessin et tout ce qui touche à l’art. En dehors de LFTimes, elle aime sculpter le bois et jouer de la batterie.
+          </p>
         </div>
-      </article>
+      </div>
 
-    </section>
+      <!-- Haia Azmy -->
+      <div class="member-card">
+        <div>
+          <div class="member-header">
+            <div class="member-avatar">HA</div>
+            <div>
+              <h4 class="member-name">Haia Azmy</h4>
+              <span class="member-role role-en">Head of Photography &bull; Grade 12</span>
+              <span class="member-role role-fr">Responsable de la photographie &bull; Terminale</span>
+            </div>
+          </div>
+          <p class="member-bio bio-en">
+            Haia Azmy is a Grade 12 student and is in her second year with LFTimes, returning this year as the Head of Photography. She joined because she enjoys photography and loves capturing moments and memories throughout the school year. Outside of school, Haia enjoys singing, listening to music, and spending time with her friends. She is a big Justin Bieber fan and always has music playing in the background.
+          </p>
+          <p class="member-bio bio-fr">
+            Haia Azmy est une élève de Terminale et entame sa deuxième année au sein de LFTimes, où elle revient cette année en tant que responsable de la photographie. Elle a rejoint le club parce qu’elle aime la photographie et apprécie immortaliser les moments et les souvenirs qui marquent l’année scolaire. En dehors de l’école, Haia aime chanter, écouter de la musique et passer du temps avec ses amis. Elle est une grande fan de Justin Bieber et a toujours de la musique en fond sonore.
+          </p>
+        </div>
+      </div>
+
+      <!-- Adèle Chaudron -->
+      <div class="member-card">
+        <div>
+          <div class="member-header">
+            <div class="member-avatar">AC</div>
+            <div>
+              <h4 class="member-name">Adèle Chaudron</h4>
+              <span class="member-role role-en">Head of Social Media &bull; Grade 11</span>
+              <span class="member-role role-fr">Responsable des réseaux sociaux &bull; Première</span>
+            </div>
+          </div>
+          <p class="member-bio bio-en">
+            Adèle Chaudron is a grade 11 student at LFT. She is French and Canadian, and she loves gymnastics, spending time with friends, and going out. Outside of school, she is a competitive gymnast, babysits, and tutors. This year, she is the head of social media. In the future, she hopes to find a job that allows her to travel.
+          </p>
+          <p class="member-bio bio-fr">
+            Adèle Chaudron est une élève de Première au LFT. Elle est française et canadienne, et elle aime faire de la gymnastique, passer du temps avec ses amis et sortir. En dehors des cours, elle fait de la gymnastique en compétition, du babysitting et du tutorat. Cette année, elle est responsable des réseaux sociaux. Plus tard, elle aimerait trouver un travail qui lui permettrait de voyager.
+          </p>
+        </div>
+      </div>
+
+      <!-- Eliya Hejazi -->
+      <div class="member-card">
+        <div>
+          <div class="member-header">
+            <div class="member-avatar">EH</div>
+            <div>
+              <h4 class="member-name">Eliya Hejazi</h4>
+              <span class="member-role role-en">Social Media Video Producer &bull; Grade 12</span>
+              <span class="member-role role-fr">Responsable production vidéo &bull; Terminale</span>
+            </div>
+          </div>
+          <p class="member-bio bio-en">
+            Eliya Hejazi is a Grade 12 student and an active member of the LFTimes Club, where he serves as the Social Media Video Producer. Known for his exceptional video production skills and creative eye, Eliya is passionate about creating engaging and high-quality media content. His involvement in the club combines his love for video production with his appreciation for the teacher who leads it.
+          </p>
+          <p class="member-bio bio-fr">
+            Eliya Hejazi est un élève de Terminale et un membre actif du club LFTimes, où il occupe le rôle de responsable de la production vidéo pour les réseaux sociaux. Reconnu pour ses compétences exceptionnelles en production vidéo et son regard créatif, Eliya est passionné par la création de contenus médiatiques captivants et de grande qualité. Son engagement au sein du club lui permet de combiner sa passion pour la production vidéo avec son admiration pour l’enseignante qui encadre le club.
+          </p>
+        </div>
+      </div>
+
+      <!-- Melodie Plaxton -->
+      <div class="member-card">
+        <div>
+          <div class="member-header">
+            <div class="member-avatar">MP</div>
+            <div>
+              <h4 class="member-name">Melodie Plaxton</h4>
+              <span class="member-role role-en">Advertising & Marketing Manager &bull; Grade 12</span>
+              <span class="member-role role-fr">Responsable publicité et marketing &bull; Terminale</span>
+            </div>
+          </div>
+          <p class="member-bio bio-en">
+            Melodie Plaxton is 17 years old and in Terminale. This is her third year with LFTimes, and she is excited to take on the role of Advertising and Marketing Manager. She loves listening to music, watching all kinds of movies, and filming and editing videos. This year, she hopes to help promote the club and increase its visibility within the school community.
+          </p>
+          <p class="member-bio bio-fr">
+            Melodie Plaxton a 17 ans et est en Terminale. C’est sa troisième année au sein de LFTimes et elle est ravie d’occuper le poste de responsable de la publicité et du marketing. Elle aime écouter de la musique, regarder toutes sortes de films, ainsi que filmer et monter des vidéos. Cette année, elle souhaite contribuer à promouvoir le club et à accroître sa visibilité au sein de la communauté scolaire.
+          </p>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Editorial Assistants -->
+    <h3 class="team-section-title">
+      <span class="bio-en">Editorial Assistants</span>
+      <span class="bio-fr">Assistants de Rédaction</span>
+    </h3>
+
+    <div class="team-grid">
+
+      <!-- Yaëlle Grisard -->
+      <div class="member-card">
+        <div>
+          <div class="member-header">
+            <div class="member-avatar">YG</div>
+            <div>
+              <h4 class="member-name">Yaëlle Grisard</h4>
+              <span class="member-role role-en">Assistant to the Editor-in-Chief &bull; Grade 10</span>
+              <span class="member-role role-fr">Assistante de la rédactrice en chef &bull; Seconde</span>
+            </div>
+          </div>
+          <p class="member-bio bio-en">
+            Yaëlle is a 10th-grade student and the Assistant to the Editor-in-Chief. She enjoys writing and contributing to the school newsletter. She believes it is important for the school to have its own media platform to share ideas, showcase student work, and promote school life. In her free time, she enjoys reading and playing soccer.
+          </p>
+          <p class="member-bio bio-fr">
+            Yaëlle est une élève de seconde et l’assistante de la rédactrice en chef. Elle aime écrire et contribuer au journal de l’école. Elle pense qu’il est important que l’établissement dispose de son propre média pour partager des idées, mettre en valeur les travaux des élèves et promouvoir la vie scolaire. Pendant son temps libre, elle aime lire et jouer au football.
+          </p>
+        </div>
+      </div>
+
+      <!-- Aimee Lo -->
+      <div class="member-card">
+        <div>
+          <div class="member-header">
+            <div class="member-avatar">AL</div>
+            <div>
+              <h4 class="member-name">Aimee Lo</h4>
+              <span class="member-role role-en">Assistant &bull; Grade 10</span>
+              <span class="member-role role-fr">Assistante &bull; Seconde</span>
+            </div>
+          </div>
+          <p class="member-bio bio-en">
+            Aimee is a Grade 10 student and an Assistant at LFTimes. She joined the Media Club because she enjoys writing and photography. Outside of LFTimes, she likes swimming, skating, and reading.
+          </p>
+          <p class="member-bio bio-fr">
+            Aimee est élève en Seconde et assistante au sein de LFTimes. Elle a rejoint le club média parce qu’elle aime écrire et faire de la photographie. En dehors de LFTimes, elle aime nager, patiner et lire.
+          </p>
+        </div>
+      </div>
+
+      <!-- Diana Radan -->
+      <div class="member-card">
+        <div>
+          <div class="member-header">
+            <div class="member-avatar">DR</div>
+            <div>
+              <h4 class="member-name">Diana Radan</h4>
+              <span class="member-role role-en">Assistant &bull; Grade 10</span>
+              <span class="member-role role-fr">Assistante &bull; Seconde</span>
+            </div>
+          </div>
+          <p class="member-bio bio-en">
+            Diana Radan in 2nde is a first year assistant in the LFTimes Media club. Her role is to proofread and edit articles, draft content, and help other club members develop their ideas and stories. She likes to listen to music, hang out with friends and play with her cute dog, Ozzy. Diana is very enthusiastic to be part of the LFTimes community and share her own creations with the school!
+          </p>
+          <p class="member-bio bio-fr">
+            Diana Radan de la classe de 2nde est une assistante de première année dans le club de LFTimes. Son rôle est de relire et réviser des articles, rédiger du contenu, et d’aider les autres membres du club à développer leurs idées et histoires. Elle aime écouter de la musique, traîner avec ses amis, et jouer avec son chien adorable, Ozzy. Diana est très enthousiaste à l'idée de faire partie de la communauté LFTimes et de partager ses propres créations avec toute l'école !
+          </p>
+        </div>
+      </div>
+
+      <!-- Esmée Landa -->
+      <div class="member-card">
+        <div>
+          <div class="member-header">
+            <div class="member-avatar">EL</div>
+            <div>
+              <h4 class="member-name">Esmée Landa</h4>
+              <span class="member-role role-en">Assistant &bull; Grade 10</span>
+              <span class="member-role role-fr">Assistante &bull; Seconde</span>
+            </div>
+          </div>
+          <p class="member-bio bio-en">
+            Esmée is a 10th student and an assistant in the media club. She joined to become more involved in school and learn how the club works. She enjoys playing tennis and watching movies.
+          </p>
+          <p class="member-bio bio-fr">
+            Esmée est une élève de 2nde et assistante dans le club. Elle a rejoint le club pour être plus impliquée dans la vie scolaire et découvrir son fonctionnement. Elle aime jouer au tennis et regarder des films.
+          </p>
+        </div>
+      </div>
+
+      <!-- Francisca Morales -->
+      <div class="member-card">
+        <div>
+          <div class="member-header">
+            <div class="member-avatar">FM</div>
+            <div>
+              <h4 class="member-name">Francisca Morales</h4>
+              <span class="member-role role-en">Assistant &bull; Grade 12</span>
+              <span class="member-role role-fr">Assistante &bull; 12e année</span>
+            </div>
+          </div>
+          <p class="member-bio bio-en">
+            Francisca Morales is a grade 12 student at LFT. She likes baking, watching movies and tv shows. She is an assistant in the LFT club and helps anyone that needs assistance. On the weekends she is a server in a restaurant and from time to time babysits kids. In the future, she hopes to study law and become a lawyer.
+          </p>
+          <p class="member-bio bio-fr">
+            Francisca Morales est une élève de 12e année à LFT. Elle aime faire de la pâtisserie, regarder des films et des séries télévisées. Elle est assistante au sein du club LFT et aide toute personne qui a besoin d’aide. Le week-end, elle travaille comme serveuse dans un restaurant et fait parfois du babysitting. À l’avenir, elle souhaite étudier le droit et devenir avocate.
+          </p>
+        </div>
+      </div>
+
+    </div>
 
   </main>
-
 
   <!-- Footer Section -->
   <footer class="footer">
@@ -131,24 +459,37 @@
           The official independent student publication of Lycée Français de Toronto. Uncovering campus stories, highlighting student achievements, and sharing student voices.
         </p>
       </div>
-
       <div class="footer-contact">
         <h4>Contact Us</h4>
         <p><i class="fas fa-envelope"></i> <a href="mailto:lfttimes@lft.ca">lfttimes@lft.ca</a></p>
         <p><i class="fas fa-map-marker-alt"></i> 2327 Dufferin Street, Toronto, ON</p>
         <p><i class="fas fa-users"></i> Club Meetings: Thursdays @ 12:00 PM</p>
-        
+        <p style="margin-top: 10px;">
+          <i class="fas fa-lock"></i> <a href="submit.html" style="text-decoration: underline; opacity: 0.8;">Staff Portal</a>
+        </p>
         <div class="social-links">
           <a href="https://www.instagram.com/littlefrenchtimes/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="social-icon"><i class="fab fa-instagram"></i></a>
           <a href="#" aria-label="TikTok" class="social-icon"><i class="fab fa-tiktok"></i></a>
         </div>
       </div>
     </div>
-
     <div class="footer-bottom">
       <p>&copy; 2026 LFTimes. Published by the students of Lycée Français de Toronto. All rights reserved.</p>
     </div>
   </footer>
 
+  <script>
+    function setLanguage(lang) {
+      if (lang === 'fr') {
+        document.body.classList.add('show-french');
+        document.getElementById('btnFr').classList.add('active');
+        document.getElementById('btnEn').classList.remove('active');
+      } else {
+        document.body.classList.remove('show-french');
+        document.getElementById('btnEn').classList.add('active');
+        document.getElementById('btnFr').classList.remove('active');
+      }
+    }
+  </script>
 </body>
 </html>

@@ -20,6 +20,7 @@
       </a>
       <nav class="nav-links">
         <a href="articles.html" class="nav-btn">Articles</a>
+        <a href="photos.html" class="nav-btn">Photos</a>
         <a href="about.html" class="nav-btn">About Us</a>
         <a href="calendar.html" class="nav-btn">Calendar</a>
       </nav>
@@ -36,6 +37,7 @@
   </section>
 
   <main class="main-content">
+    <!-- 1. Latest Articles -->
     <div class="section-header">
       <h2 class="section-title">Latest Articles</h2>
       <div class="title-line"></div>
@@ -43,6 +45,16 @@
 
     <div class="articles-grid" id="articlesGrid">
       <p style="grid-column: 1 / -1; text-align: center; color: #666; padding: 20px;">Loading latest articles...</p>
+    </div>
+
+    <!-- 2. Recent Photos (Directly Under Latest Articles) -->
+    <div class="section-header" style="margin-top: 60px;">
+      <h2 class="section-title">Recent Photos</h2>
+      <div class="title-line"></div>
+    </div>
+
+    <div class="articles-grid" id="recentPhotosGrid">
+      <p style="grid-column: 1 / -1; text-align: center; color: #666; padding: 20px;">Loading recent photo albums...</p>
     </div>
   </main>
 
@@ -75,7 +87,8 @@
 
   <script>
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxTLkvKhIwxVnO9wwl2JzW14SiEdk75o__-MkEaRIz4eSP9Iq2HluUDjSWaEdrjxYuH3A/exec";
-    const CACHE_KEY = "lftimes_summaries_v1";
+    const ARTICLES_CACHE_KEY = "lftimes_summaries_v1";
+    const PHOTOS_CACHE_KEY = "lftimes_photos_v1";
 
     function renderCards(articles) {
       const container = document.getElementById("articlesGrid");
@@ -108,27 +121,64 @@
       }).join('');
     }
 
-    async function loadLatestArticles() {
-      // 1. Render immediately from cache if available
-      const cached = localStorage.getItem(CACHE_KEY);
-      if (cached) {
-        try { renderCards(JSON.parse(cached)); } catch (e) {}
+    function renderRecentPhotos(albums) {
+      const container = document.getElementById("recentPhotosGrid");
+      const latestAlbums = albums.slice(0, 4);
+
+      if (!latestAlbums.length) {
+        container.innerHTML = `<p style="grid-column: 1 / -1; text-align: center; color: #666;">No photo albums uploaded yet.</p>`;
+        return;
       }
 
-      // 2. Fetch fresh data in background and update cache
-      try {
-        const res = await fetch(SCRIPT_URL);
-        const articles = await res.json();
-        localStorage.setItem(CACHE_KEY, JSON.stringify(articles));
-        renderCards(articles);
-      } catch (err) {
-        if (!cached) {
-          document.getElementById("articlesGrid").innerHTML = `<p style="grid-column: 1 / -1; text-align: center; color: #d9534f;">Failed to load articles.</p>`;
-        }
-      }
+      container.innerHTML = latestAlbums.map(album => {
+        const formattedDate = new Date(album.updated).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+        return `
+          <article class="article-card">
+            <a href="photos.html?album=${album.id}" class="card-img-wrapper" style="display: block;">
+              <img src="${album.cover}" alt="${album.title}" class="card-img" loading="lazy" />
+            </a>
+            <div class="card-body">
+              <span class="card-category"><i class="fas fa-camera"></i> ${album.count} Photos</span>
+              <h3 class="card-title"><a href="photos.html?album=${album.id}">${album.title}</a></h3>
+              <p class="card-date">${formattedDate}</p>
+            </div>
+          </article>
+        `;
+      }).join('');
     }
 
-    loadLatestArticles();
+    async function loadHomeContent() {
+      // Instant Cache Render
+      const cachedArt = localStorage.getItem(ARTICLES_CACHE_KEY);
+      if (cachedArt) { try { renderCards(JSON.parse(cachedArt)); } catch (e) {} }
+
+      const cachedPhotos = localStorage.getItem(PHOTOS_CACHE_KEY);
+      if (cachedPhotos) { try { renderRecentPhotos(JSON.parse(cachedPhotos)); } catch (e) {} }
+
+      // Background Fetch for Latest Articles
+      fetch(SCRIPT_URL)
+        .then(res => res.json())
+        .then(articles => {
+          localStorage.setItem(ARTICLES_CACHE_KEY, JSON.stringify(articles));
+          renderCards(articles);
+        })
+        .catch(() => {
+          if (!cachedArt) document.getElementById("articlesGrid").innerHTML = `<p style="grid-column: 1 / -1; text-align: center; color: #d9534f;">Failed to load articles.</p>`;
+        });
+
+      // Background Fetch for Recent Photo Folders
+      fetch(`${SCRIPT_URL}?action=photos`)
+        .then(res => res.json())
+        .then(albums => {
+          localStorage.setItem(PHOTOS_CACHE_KEY, JSON.stringify(albums));
+          renderRecentPhotos(albums);
+        })
+        .catch(() => {
+          if (!cachedPhotos) document.getElementById("recentPhotosGrid").innerHTML = `<p style="grid-column: 1 / -1; text-align: center; color: #d9534f;">Failed to load photos.</p>`;
+        });
+    }
+
+    loadHomeContent();
   </script>
 </body>
 </html>

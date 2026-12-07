@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Photos | LFTimes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://script.google.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,700;0,900;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .album-toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 12px; }
+    .back-btn { background: #004488; color: #fff; border: none; padding: 10px 18px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 0.95rem; display: inline-flex; align-items: center; gap: 8px; }
+    .back-btn:hover { background: #002244; }
+    .photo-tile { cursor: pointer; border-radius: 10px; overflow: hidden; background: #fff; box-shadow: 0 4px 14px rgba(0,0,0,0.06); transition: transform 0.2s ease; }
+    .photo-tile:hover { transform: translateY(-4px); }
+    .photo-tile img { width: 100%; height: 240px; object-fit: cover; display: block; }
+    /* Lightbox Modal */
+    .lightbox { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 9999; align-items: center; justify-content: center; padding: 20px; }
+    .lightbox.open { display: flex; }
+    .lightbox img { max-width: 92vw; max-height: 86vh; border-radius: 8px; box-shadow: 0 8px 30px rgba(0,0,0,0.5); }
+    .lightbox-close { position: absolute; top: 20px; right: 28px; color: #fff; font-size: 2rem; cursor: pointer; background: none; border: none; }
+  </style>
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="logo-link">
+        <img src="logo67.png" alt="LFTimes Logo" class="logo-img" style="height: 40px !important; width: auto !important; max-width: 130px !important;" />
+      </a>
+      <nav class="nav-links">
+        <a href="articles.html" class="nav-btn">Articles</a>
+        <a href="photos.html" class="nav-btn active">Photos</a>
+        <a href="about.html" class="nav-btn">About Us</a>
+        <a href="calendar.html" class="nav-btn">Calendar</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <div class="section-header">
+      <h2 class="section-title" id="galleryHeading">Photo Directories</h2>
+      <div class="title-line"></div>
+    </div>
+
+    <div id="albumToolbar" class="album-toolbar" style="display: none;">
+      <button class="back-btn" onclick="showDirectories()"><i class="fas fa-arrow-left"></i> All Photo Folders</button>
+      <span id="albumCountLabel" style="color: #555; font-weight: 500;"></span>
+    </div>
+
+    <div class="articles-grid" id="galleryGrid">
+      <p style="grid-column: 1 / -1; text-align: center; color: #666; padding: 20px;">Loading photo directories...</p>
+    </div>
+  </main>
+
+  <!-- Full-Screen Lightbox -->
+  <div class="lightbox" id="lightbox" onclick="closeLightbox()">
+    <button class="lightbox-close" aria-label="Close">&times;</button>
+    <img id="lightboxImg" src="" alt="Full Size Photo" onclick="event.stopPropagation()" />
+  </div>
+
+  <footer class="footer">
+    <div class="footer-container">
+      <div class="footer-brand">
+        <img src="logo67.png" alt="LFTimes Logo" class="footer-logo" onerror="this.style.display='none'" />
+        <p class="footer-tagline">
+          The official independent student publication of Lycée Français de Toronto. Uncovering campus stories, highlighting student achievements, and sharing student voices.
+        </p>
+      </div>
+      <div class="footer-contact">
+        <h4>Contact Us</h4>
+        <p><i class="fas fa-envelope"></i> <a href="mailto:lfttimes@lft.ca">lfttimes@lft.ca</a></p>
+        <p><i class="fas fa-map-marker-alt"></i> 2327 Dufferin Street, Toronto, ON</p>
+        <p><i class="fas fa-users"></i> Club Meetings: Thursdays @ 12:00 PM</p>
+        <p style="margin-top: 10px;">
+          <i class="fas fa-lock"></i> <a href="submit.html" style="text-decoration: underline; opacity: 0.8;">Staff Portal</a>
+        </p>
+        <div class="social-links">
+          <a href="https://www.instagram.com/littlefrenchtimes/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="social-icon"><i class="fab fa-instagram"></i></a>
+          <a href="#" aria-label="TikTok" class="social-icon"><i class="fab fa-tiktok"></i></a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2026 LFTimes. Published by the students of Lycée Français de Toronto. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxTLkvKhIwxVnO9wwl2JzW14SiEdk75o__-MkEaRIz4eSP9Iq2HluUDjSWaEdrjxYuH3A/exec";
+    const PHOTOS_CACHE_KEY = "lftimes_photos_v1";
+    let allAlbums = [];
+
+    function showDirectories() {
+      document.getElementById("galleryHeading").innerText = "Photo Directories";
+      document.getElementById("albumToolbar").style.display = "none";
+      const grid = document.getElementById("galleryGrid");
+
+      if (!allAlbums.length) {
+        grid.innerHTML = `<p style="grid-column: 1 / -1; text-align: center; color: #666;">No photo folders found.</p>`;
+        return;
+      }
+
+      grid.innerHTML = allAlbums.map(album => {
+        const formattedDate = new Date(album.updated).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+        return `
+          <article class="article-card" style="cursor: pointer;" onclick="openAlbum('${album.id}')">
+            <div class="card-img-wrapper">
+              <img src="${album.cover}" alt="${album.title}" class="card-img" loading="lazy" />
+            </div>
+            <div class="card-body">
+              <span class="card-category"><i class="fas fa-folder-open"></i> ${album.count} Photos</span>
+              <h3 class="card-title"><a href="javascript:void(0)">${album.title}</a></h3>
+              <p class="card-date">Updated ${formattedDate}</p>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function openAlbum(albumId) {
+      const album = allAlbums.find(a => a.id === albumId);
+      if (!album) return;
+
+      document.getElementById("galleryHeading").innerText = album.title;
+      document.getElementById("albumToolbar").style.display = "flex";
+      document.getElementById("albumCountLabel").innerText = `${album.count} photos in this folder`;
+
+      const grid = document.getElementById("galleryGrid");
+      grid.innerHTML = album.photos.map(photo => `
+        <div class="photo-tile" onclick="openLightbox('${photo.full}')">
+          <img src="${photo.thumb}" alt="${photo.name}" loading="lazy" />
+        </div>
+      `).join('');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openLightbox(url) {
+      document.getElementById("lightboxImg").src = url;
+      document.getElementById("lightbox").classList.add("open");
+    }
+
+    function closeLightbox() {
+      document.getElementById("lightbox").classList.remove("open");
+      document.getElementById("lightboxImg").src = "";
+    }
+
+    async function loadPhotos() {
+      const params = new URLSearchParams(window.location.search);
+      const initialAlbumId = params.get("album");
+
+      const cached = localStorage.getItem(PHOTOS_CACHE_KEY);
+      if (cached) {
+        try {
+          allAlbums = JSON.parse(cached);
+          initialAlbumId ? openAlbum(initialAlbumId) : showDirectories();
+        } catch (e) {}
+      }
+
+      try {
+        const res = await fetch(`${SCRIPT_URL}?action=photos`);
+        allAlbums = await res.json();
+        localStorage.setItem(PHOTOS_CACHE_KEY, JSON.stringify(allAlbums));
+        initialAlbumId ? openAlbum(initialAlbumId) : showDirectories();
+      } catch (err) {
+        if (!cached) {
+          document.getElementById("galleryGrid").innerHTML = `<p style="grid-column: 1 / -1; text-align: center; color: #d9534f;">Failed to load photos.</p>`;
+        }
+      }
+    }
+
+    loadPhotos();
+  </script>
+</body>
+</html>
